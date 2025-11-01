@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orders Management - Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <div class="container">
+      <a class="navbar-brand" href="/admin/dashboard">Admin Portal</a>
+      <div class="navbar-nav ms-auto">
+        <a class="nav-link" href="/admin/dashboard">Dashboard</a>
+        <a class="nav-link active" href="/admin/orders">Orders</a>
+        <span class="navbar-text me-3">Welcome, <%= req.session.full_name %></span>
+        <a class="nav-link" href="/auth/logout">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2>Orders Management</h2>
+      <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addOrderModal">+ Add Order</button>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <form method="GET" action="/admin/orders">
+          <div class="row">
+            <div class="col-md-3">
+              <label class="form-label">Customer</label>
+              <select class="form-select" name="customer_id">
+                <option value="">All Customers</option>
+                <% customers.forEach(customer => { %>
+                  <option value="<%= customer.id %>" <%= filters.customer_id == customer.id ? 'selected' : '' %>>
+                    <%= customer.full_name %>
+                  </option>
+                <% }); %>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">Status</label>
+              <select class="form-select" name="status">
+                <option value="">All Status</option>
+                <option value="PENDING" <%= filters.status === 'PENDING' ? 'selected' : '' %>>Pending</option>
+                <option value="PROCESSING" <%= filters.status === 'PROCESSING' ? 'selected' : '' %>>Processing</option>
+                <option value="SHIPPED" <%= filters.status === 'SHIPPED' ? 'selected' : '' %>>Shipped</option>
+                <option value="DELIVERED" <%= filters.status === 'DELIVERED' ? 'selected' : '' %>>Delivered</option>
+                <option value="CANCELLED" <%= filters.status === 'CANCELLED' ? 'selected' : '' %>>Cancelled</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Date From</label>
+              <input type="date" class="form-control" name="date_from" value="<%= filters.date_from || '' %>">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Date To</label>
+              <input type="date" class="form-control" name="date_to" value="<%= filters.date_to || '' %>">
+            </div>
+            <div class="col-md-1 d-flex align-items-end">
+              <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="card">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-striped">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Date</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% orders.forEach(order => { %>
+                <tr>
+                  <td>#<%= order.id %></td>
+                  <td><%= order.customer_name %></td>
+                  <td><%= new Date(order.order_date).toLocaleDateString('vi-VN') %></td>
+                  <td><%= Number(order.total).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) %> ₫</td>
+                  <td>
+                    <select class="form-select status-select" data-order-id="<%= order.id %>">
+                      <option value="PENDING" <%= order.status === 'PENDING' ? 'selected' : '' %>>Pending</option>
+                      <option value="PROCESSING" <%= order.status === 'PROCESSING' ? 'selected' : '' %>>Processing</option>
+                      <option value="SHIPPED" <%= order.status === 'SHIPPED' ? 'selected' : '' %>>Shipped</option>
+                      <option value="DELIVERED" <%= order.status === 'DELIVERED' ? 'selected' : '' %>>Delivered</option>
+                      <option value="CANCELLED" <%= order.status === 'CANCELLED' ? 'selected' : '' %>>Cancelled</option>
+                    </select>
+                  </td>
+                  <td>
+                    <a href="/admin/orders/<%= order.id %>" class="btn btn-sm btn-info">View</a>
+                    <button class="btn btn-sm btn-warning edit-order" data-order='<%= JSON.stringify(order) %>'>Edit</button>
+                    <button class="btn btn-sm btn-danger delete-order" data-order-id="<%= order.id %>">Delete</button>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Order Modal -->
+  <div class="modal fade" id="addOrderModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Add New Order</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="addOrderForm">
+            <div class="mb-3">
+              <label class="form-label">Customer *</label>
+              <select class="form-select" name="customer_id" required>
+                <option value="">Select Customer</option>
+                <% customers.forEach(customer => { %>
+                  <option value="<%= customer.id %>"><%= customer.full_name %> (<%= customer.email %>)</option>
+                <% }); %>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Total Amount *</label>
+              <input type="number" class="form-control" name="total" step="0.01" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Status</label>
+              <select class="form-select" name="status">
+                <option value="PENDING">Pending</option>
+                <option value="PROCESSING">Processing</option>
+                <option value="SHIPPED">Shipped</option>
+                <option value="DELIVERED">Delivered</option>
+                <option value="CANCELLED">Cancelled</option>
+              </select>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" id="saveOrderBtn">Save Order</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Order Modal -->
+  <div class="modal fade" id="editOrderModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Edit Order</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="editOrderForm">
+            <input type="hidden" name="id" id="edit_order_id">
+            <div class="mb-3">
+              <label class="form-label">Customer *</label>
+              <select class="form-select" name="customer_id" id="edit_customer_id" required>
+                <% customers.forEach(customer => { %>
+                  <option value="<%= customer.id %>"><%= customer.full_name %></option>
+                <% }); %>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Total *</label>
+              <input type="number" class="form-control" name="total" id="edit_total" step="0.01" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Status *</label>
+              <select class="form-select" name="status" id="edit_status">
+                <option value="PENDING">Pending</option>
+                <option value="PROCESSING">Processing</option>
+                <option value="SHIPPED">Shipped</option>
+                <option value="DELIVERED">Delivered</option>
+                <option value="CANCELLED">Cancelled</option>
+              </select>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" id="updateOrderBtn">Update Order</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    $(document).ready(function() {
+      // Add order
+      $('#saveOrderBtn').on('click', function() {
+        const formData = $('#addOrderForm').serialize();
+        $.ajax({
+          url: '/admin/orders',
+          method: 'POST',
+          data: formData,
+          success: function(response) {
+            if (response.success) {
+              alert('Order added successfully');
+              location.reload();
+            } else {
+              alert(response.message);
+            }
+          }
+        });
+      });
+
+      // Edit order - populate modal
+      $('.edit-order').on('click', function() {
+        const order = $(this).data('order');
+        $('#edit_order_id').val(order.id);
+        $('#edit_customer_id').val(order.customer_id);
+        $('#edit_total').val(order.total);
+        $('#edit_status').val(order.status);
+        $('#editOrderModal').modal('show');
+      });
+
+      // Update order
+      $('#updateOrderBtn').on('click', function() {
+        const orderId = $('#edit_order_id').val();
+        const formData = {
+          customer_id: $('#edit_customer_id').val(),
+          total: $('#edit_total').val(),
+          status: $('#edit_status').val()
+        };
+        
+        $.ajax({
+          url: `/admin/orders/${orderId}`,
+          method: 'PUT',
+          data: formData,
+          success: function(response) {
+            if (response.success) {
+              alert('Order updated successfully');
+              location.reload();
+            } else {
+              alert(response.message);
+            }
+          }
+        });
+      });
+
+      // Update status
+      $('.status-select').on('change', function() {
+        const orderId = $(this).data('order-id');
+        const status = $(this).val();
+        const selectElement = $(this);
+        
+        console.log('Updating order', orderId, 'to status', status);
+        
+        $.ajax({
+          url: `/admin/orders/${orderId}/status`,
+          method: 'PATCH',
+          data: { status: status },
+          success: function(response) {
+            console.log('Response:', response);
+            if (response.success) {
+              alert('Status updated successfully');
+              location.reload();
+            } else {
+              alert(response.message || 'Failed to update status');
+              selectElement.val(selectElement.find('option:selected').data('original'));
+            }
+          },
+          error: function(xhr, status, error) {
+            console.error('AJAX Error:', error, xhr);
+            alert('An error occurred while updating status. Please try again.');
+            selectElement.val(selectElement.find('option:selected').data('original'));
+          }
+        });
+      });
+
+      // Delete order
+      $('.delete-order').on('click', function() {
+        const orderId = $(this).data('order-id');
+        if (confirm('Are you sure you want to delete this order?')) {
+          $.ajax({
+            url: `/admin/orders/${orderId}`,
+            method: 'DELETE',
+            success: function(response) {
+              if (response.success) {
+                location.reload();
+              } else {
+                alert(response.message);
+              }
+            }
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>

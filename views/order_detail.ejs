@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Detail - Customer Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <%- include('partials/_nav', { full_name: customer.full_name }) %>
+
+  <div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2>Order #<%= order.id %></h2>
+      <a href="/portal/orders" class="btn btn-secondary">Back to My Orders</a>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5>Order Information</h5>
+          </div>
+          <div class="card-body">
+            <p><strong>Order ID:</strong> #<%= order.id %></p>
+            <p><strong>Order Date:</strong> <%= new Date(order.order_date).toLocaleString('vi-VN') %></p>
+            <p><strong>Total:</strong> <%= Number(order.total).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) %> ₫</p>
+            <p><strong>Status:</strong> 
+              <span class="badge bg-<%= 
+                order.status === 'DELIVERED' ? 'success' : 
+                order.status === 'CANCELLED' ? 'danger' : 
+                order.status === 'SHIPPED' ? 'info' :
+                order.status === 'PROCESSING' ? 'primary' : 'warning' 
+              %>">
+                <%= order.status %>
+              </span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5>Delivery Information</h5>
+          </div>
+          <div class="card-body">
+            <p><strong>Name:</strong> <%= order.customer_name %></p>
+            <p><strong>Email:</strong> <%= order.customer_email %></p>
+            <p><strong>Phone:</strong> <%= order.customer_phone || 'N/A' %></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h5>Order Items</h5>
+      </div>
+      <div class="card-body">
+        <% if (orderItems.length === 0) { %>
+          <p class="text-muted">No items in this order.</p>
+        <% } else { %>
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>Product Name</th>
+                  <th>Quantity</th>
+                  <th>Unit Price</th>
+                  <th>Subtotal</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% orderItems.forEach(item => { %>
+                  <tr>
+                    <td><%= item.product_name %></td>
+                    <td><%= item.quantity %></td>
+                    <td><%= Number(item.unit_price).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) %> ₫</td>
+                    <td><%= Number(item.subtotal).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) %> ₫</td>
+                  </tr>
+                <% }); %>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th colspan="3" class="text-end">Total:</th>
+                  <th><%= Number(order.total).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) %> ₫</th>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Order Status Timeline -->
+    <div class="card mt-4">
+      <div class="card-header">
+        <h5>Order Status</h5>
+      </div>
+      <div class="card-body">
+        <div class="timeline">
+          <% if (order.status !== 'CANCELLED') { %>
+          <!-- Step 1: Pending -->
+          <div class="timeline-item <%= order.status === 'PENDING' ? 'active' : (order.status === 'PROCESSING' || order.status === 'SHIPPED' || order.status === 'DELIVERED' ? 'completed' : '') %>">
+            <div class="timeline-marker"></div>
+            <div class="timeline-content">
+              <h6>Pending</h6>
+              <p>Waiting for confirmation</p>
+            </div>
+          </div>
+          <!-- Step 2: Processing -->
+          <div class="timeline-item <%= order.status === 'PROCESSING' ? 'active' : (order.status === 'SHIPPED' || order.status === 'DELIVERED' ? 'completed' : '') %>">
+            <div class="timeline-marker"></div>
+            <div class="timeline-content">
+              <h6>Processing</h6>
+              <p>Your order is being prepared</p>
+            </div>
+          </div>
+          <!-- Step 3: Shipped -->
+          <div class="timeline-item <%= order.status === 'SHIPPED' ? 'active' : (order.status === 'DELIVERED' ? 'completed' : '') %>">
+            <div class="timeline-marker"></div>
+            <div class="timeline-content">
+              <h6>Shipped</h6>
+              <p>Your order is on the way</p>
+            </div>
+          </div>
+          <!-- Step 4: Delivered -->
+          <div class="timeline-item <%= order.status === 'DELIVERED' ? 'active' : '' %>">
+            <div class="timeline-marker"></div>
+            <div class="timeline-content">
+              <h6>Delivered</h6>
+              <p>Your order has been delivered</p>
+            </div>
+          </div>
+          <% } else { %>
+          <div class="timeline-item active text-danger">
+            <div class="timeline-marker bg-danger"></div>
+            <div class="timeline-content">
+              <h6>Cancelled</h6>
+              <p>This order has been cancelled</p>
+            </div>
+          </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .timeline {
+      position: relative;
+      padding: 20px 0;
+    }
+    .timeline-item {
+      position: relative;
+      padding-left: 40px;
+      padding-bottom: 30px;
+      opacity: 0.5;
+    }
+    .timeline-item.active {
+      opacity: 1;
+    }
+    .timeline-marker {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #dee2e6;
+      border: 3px solid #fff;
+    }
+    .timeline-item.active .timeline-marker {
+      background: #0d6efd;
+    }
+    .timeline-item:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      left: 9px;
+      top: 20px;
+      bottom: 0;
+      width: 2px;
+      background: #dee2e6;
+    }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

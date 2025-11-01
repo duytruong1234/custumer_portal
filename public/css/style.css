@@ -1,0 +1,192 @@
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f8f9fa;
+  color: #333;
+}
+
+.navbar-brand {
+  font-weight: bold;
+  color: #007bff !important;
+}
+
+.navbar {
+  background-color: #ffffff;
+  border-bottom: 1px solid #e9ecef;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.card {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  background-color: #ffffff;
+}
+
+.card-header {
+  background-color: #007bff;
+  color: white;
+  border-radius: 8px 8px 0 0 !important;
+  border-bottom: 1px solid #007bff;
+}
+
+.btn-primary {
+  background-color: #007bff;
+  border-color: #007bff;
+  border-radius: 6px;
+  padding: 8px 20px;
+  font-weight: 500;
+}
+
+.btn-primary:hover {
+  background-color: #0056b3;
+  border-color: #0056b3;
+}
+
+.table {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.table th {
+  border-top: none;
+  font-weight: 600;
+  background-color: #f8f9fa;
+  color: #495057;
+  border-bottom: 2px solid #dee2e6;
+}
+
+.table td {
+  vertical-align: middle;
+  border-top: 1px solid #dee2e6;
+}
+
+.badge {
+  font-size: 0.75em;
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+
+.alert {
+  border-radius: 6px;
+  border: 1px solid transparent;
+}
+
+.form-control {
+  border-radius: 6px;
+  border: 1px solid #ced4da;
+}
+
+.form-control:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.container {
+  padding-top: 20px;
+}
+
+h2, h5 {
+  color: #333;
+  font-weight: 600;
+}
+
+.welcome-text {
+  color: #6c757d;
+  font-size: 1em;
+}
+
+/* Ensure navbar items (links and text) are vertically aligned and have consistent padding */
+.navbar .navbar-nav .nav-link,
+.navbar .navbar-nav .navbar-text,
+.navbar .navbar-nav .nav-item {
+  display: flex;
+  align-items: center;
+}
+
+.navbar .navbar-nav .nav-link,
+.navbar .navbar-nav .navbar-text {
+  padding-top: 0.35rem; /* match bootstrap default-ish vertical spacing */
+  padding-bottom: 0.35rem;
+  line-height: 1;
+}
+
+/* small tweak for the welcome text so it visually matches the links */
+.navbar .navbar-nav .navbar-text {
+  margin-left: 0.5rem;
+  margin-right: 0.5rem;
+}
+/* Order Status Timeline */
+.timeline {
+  position: relative;
+  padding: 20px 0;
+}
+
+.timeline-item {
+  position: relative;
+  padding: 20px 0 20px 60px;
+  opacity: 0.4;
+}
+
+.timeline-item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: 40px;
+  bottom: -20px;
+  width: 2px;
+  background: #dee2e6;
+}
+
+.timeline-item.active,
+.timeline-item.completed {
+  opacity: 1;
+}
+
+.timeline-item.active:not(:last-child)::before,
+.timeline-item.completed:not(:last-child)::before {
+  background: #28a745;
+}
+
+.timeline-marker {
+  position: absolute;
+  left: 10px;
+  top: 20px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #dee2e6;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 3px #dee2e6;
+}
+
+.timeline-item.active .timeline-marker {
+  background: #007bff;
+  box-shadow: 0 0 0 3px #007bff;
+  animation: pulse 2s infinite;
+}
+
+.timeline-item.completed .timeline-marker {
+  background: #28a745;
+  box-shadow: 0 0 0 3px #28a745;
+}
+
+.timeline-content h6 {
+  margin: 0 0 5px 0;
+  font-weight: 600;
+  color: #333;
+}
+
+.timeline-content p {
+  margin: 0;
+  color: #6c757d;
+  font-size: 0.9em;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}

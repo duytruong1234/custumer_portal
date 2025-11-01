@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Detail - Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <div class="container">
+      <a class="navbar-brand" href="/admin/dashboard">Admin Portal</a>
+      <div class="navbar-nav ms-auto">
+        <a class="nav-link" href="/admin/dashboard">Dashboard</a>
+        <a class="nav-link" href="/admin/orders">Orders</a>
+        <span class="navbar-text me-3">Welcome, <%= req.session.full_name %></span>
+        <a class="nav-link" href="/auth/logout">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2>Order #<%= order.id %></h2>
+      <a href="/admin/orders" class="btn btn-secondary">Back to Orders</a>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5>Order Information</h5>
+          </div>
+          <div class="card-body">
+            <p><strong>Order ID:</strong> #<%= order.id %></p>
+            <p><strong>Order Date:</strong> <%= new Date(order.order_date).toLocaleString('vi-VN') %></p>
+            <p><strong>Total:</strong> <%= Number(order.total).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) %> ₫</p>
+            <p><strong>Status:</strong></p>
+            <div class="mb-2">
+              <select class="form-select" id="orderStatus">
+                <option value="PENDING" <%= order.status === 'PENDING' ? 'selected' : '' %>>Pending</option>
+                <option value="PROCESSING" <%= order.status === 'PROCESSING' ? 'selected' : '' %>>Processing</option>
+                <option value="SHIPPED" <%= order.status === 'SHIPPED' ? 'selected' : '' %>>Shipped</option>
+                <option value="DELIVERED" <%= order.status === 'DELIVERED' ? 'selected' : '' %>>Delivered</option>
+                <option value="CANCELLED" <%= order.status === 'CANCELLED' ? 'selected' : '' %>>Cancelled</option>
+              </select>
+            </div>
+            <button class="btn btn-primary btn-sm" id="updateStatusBtn">Update Status</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5>Customer Information</h5>
+          </div>
+          <div class="card-body">
+            <p><strong>Name:</strong> <%= order.customer_name %></p>
+            <p><strong>Email:</strong> <%= order.customer_email %></p>
+            <p><strong>Phone:</strong> <%= order.customer_phone || 'N/A' %></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5>Order Items</h5>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addItemModal">+ Add Item</button>
+      </div>
+      <div class="card-body">
+        <% if (orderItems.length === 0) { %>
+          <p class="text-muted">No items in this order yet.</p>
+        <% } else { %>
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>Product Name</th>
+                  <th>Quantity</th>
+                  <th>Unit Price</th>
+                  <th>Subtotal</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% orderItems.forEach(item => { %>
+                  <tr>
+                    <td><%= item.product_name %></td>
+                    <td><%= item.quantity %></td>
+                    <td><%= Number(item.unit_price).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) %> ₫</td>
+                    <td><%= Number(item.subtotal).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) %> ₫</td>
+                    <td>
+                      <button class="btn btn-sm btn-danger delete-item" data-item-id="<%= item.id %>">Delete</button>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th colspan="3" class="text-end">Total:</th>
+                  <th><%= Number(order.total).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) %> ₫</th>
+                  <th></th>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Item Modal -->
+  <div class="modal fade" id="addItemModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Add Order Item</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="addItemForm">
+            <div class="mb-3">
+              <label class="form-label">Product Name *</label>
+              <input type="text" class="form-control" name="product_name" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Quantity *</label>
+              <input type="number" class="form-control" name="quantity" min="1" value="1" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Unit Price *</label>
+              <input type="number" class="form-control" name="unit_price" step="0.01" required>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" id="saveItemBtn">Add Item</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    $(document).ready(function() {
+      const orderId = <%= order.id %>;
+
+      // Update order status
+      $('#updateStatusBtn').on('click', function() {
+        const status = $('#orderStatus').val();
+        
+        $.ajax({
+          url: `/admin/orders/${orderId}/status`,
+          method: 'PATCH',
+          data: { status: status },
+          success: function(response) {
+            if (response.success) {
+              alert('Status updated successfully');
+              location.reload();
+            } else {
+              alert(response.message || 'Failed to update status');
+            }
+          },
+          error: function(xhr, status, error) {
+            console.error('AJAX Error:', error);
+            alert('An error occurred while updating status. Please try again.');
+          }
+        });
+      });
+
+      // Add item
+      $('#saveItemBtn').on('click', function() {
+        const formData = $('#addItemForm').serialize();
+        $.ajax({
+          url: `/admin/orders/${orderId}/items`,
+          method: 'POST',
+          data: formData,
+          success: function(response) {
+            if (response.success) {
+              alert('Item added successfully');
+              location.reload();
+            } else {
+              alert(response.message || 'An error occurred');
+            }
+          },
+          error: function(xhr, status, error) {
+            console.error('AJAX Error:', error);
+            alert('An error occurred while adding item. Please try again.');
+          }
+        });
+      });
+
+      // Delete item
+      $('.delete-item').on('click', function() {
+        const itemId = $(this).data('item-id');
+        if (confirm('Are you sure you want to delete this item?')) {
+          $.ajax({
+            url: `/admin/orders/${orderId}/items/${itemId}`,
+            method: 'DELETE',
+            success: function(response) {
+              if (response.success) {
+                alert('Item deleted successfully');
+                location.reload();
+              } else {
+                alert(response.message || 'An error occurred');
+              }
+            },
+            error: function(xhr, status, error) {
+              console.error('AJAX Error:', error);
+              alert('An error occurred while deleting item. Please try again.');
+            }
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
